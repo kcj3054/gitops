@@ -12,7 +12,9 @@ spec:
   source:
     repoURL: https://github.com/kcj3054/gitops
     targetRevision: main
-    path: minikube   # <- 여기 밑에 projects/, apps/ 다 들어있다고 가정
+    path: minikube   # repo 루트(현재 repo의 root)가 infra-repo 폴더이므로 'minikube'로 지정
+    directory:
+      recurse: true
 
   syncPolicy:
     automated:
