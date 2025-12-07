@@ -27,6 +27,18 @@ spec:
                 port: 8686
                 targetPort: 8686
 
+          # Ensure Vector can write to its data dir on the host via DaemonSet volume mounts
+          daemonset:
+            extraVolumes:
+              - name: vector-data
+                hostPath:
+                  path: /var/lib/vector
+                  type: DirectoryOrCreate
+            extraVolumeMounts:
+              - name: vector-data
+                mountPath: /var/lib/vector
+                readOnly: false
+
           customConfig:
             sources:
               kubernetes_logs:
@@ -49,7 +61,8 @@ spec:
               kafka_k8s:
                 type: kafka
                 inputs: ["parse_k8s_json"]
-                bootstrap_servers: kafka:9092   # 나중에 값 맞춰줘
+                # Use the in-cluster FQDN. Ensure your Kafka Service is created in the monitoring namespace.
+                bootstrap_servers: kafka.monitoring.svc.cluster.local:9092
                 topic: log.backend
                 encoding:
                   codec: json
