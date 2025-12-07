@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vector
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/instance: monitoring
+spec:
+  project: monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+
+  sources:
+    - repoURL: https://helm.vector.dev
+      chart: vector
+      targetRevision: 0.48.0
+      helm:
+        values: |-
+          role: "Agent"
+
+          customConfig:
+            sources:
+              kubernetes_logs:
+                type: kubernetes_logs
+
+            transforms:
+              parse_k8s_json:
+                type: remap
+                inputs: ["kubernetes_logs"]
+                source: |
+                  msg = to_string(.message) ?? ""
+                  if is_json(msg) {
+                    parsed, err = parse_json(msg)
+                    if err == null {
+                      . = merge!(., parsed)
+                    }
+                  }
+
+            sinks:
+              kafka_k8s:
+                type: kafka
+                inputs: ["parse_k8s_json"]
+                bootstrap_servers: kafka:9092   # 나중에 값 맞춰줘
+                topic: log.backend
+                encoding:
+                  codec: json
+
+          rbac:
+            create: true
+            serviceAccount:
+              create: true
+              name: vector
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
