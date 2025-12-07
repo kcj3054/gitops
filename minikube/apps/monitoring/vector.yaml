@@ -19,6 +19,14 @@ spec:
         values: |-
           role: "Agent"
 
+          service:
+            enabled: true
+            type: ClusterIP
+            ports:
+              - name: http
+                port: 8686
+                targetPort: 8686
+
           customConfig:
             sources:
               kubernetes_logs:

@@ -21,6 +21,8 @@ spec:
             replicaCount: 1
           persistence:
             enabled: false   # minikube니까 일단 로컬 테스트용으로 off
+            controller:
+              replicaCount: 0
 
   syncPolicy:
     automated:
