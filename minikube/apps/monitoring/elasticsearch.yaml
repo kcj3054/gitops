@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://helm.elastic.co
       chart: elasticsearch
-      targetRevision: 8.5.1    # 대충 예시, 실제 버전 확인해서 바꿔
+      targetRevision: 8.5.1
       helm:
         values: |-
           replicas: 1
