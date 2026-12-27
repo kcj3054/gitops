@@ -14,5 +14,6 @@ argo-cd:
   global: { domain: "argocd.localhost:8081" }
   configs:
     params: { server.insecure: true }   # 내 PC에서만 여는 http 접속용
+    cm: { url: "http://argocd.localhost:8081" }
   server:
     service: { type: NodePort, nodePortHttp: 30081 }
