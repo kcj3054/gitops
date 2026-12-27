@@ -1,2 +1,9 @@
 bootstrap/argocd/charts/
 .local-credentials
+
+# Terraform: state와 변수 값에는 비밀이 들어갈 수 있다
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan

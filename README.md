@@ -17,6 +17,8 @@ helm install (bootstrap/argocd)  ── rootApps.*.enabled = true/false
 - 새 앱·플랫폼은 폴더를 만들고 `application.yaml`을 넣어 push하면 끝이다. root는 고치지 않는다.
 - root는 `application.yaml`만 읽는다. 실제 리소스는 각 앱의 `manifests/`에 두고 그 앱이 읽는다.
 
+- `infra/terraform/`은 Argo CD가 읽지 않는다. Terraform으로 따로 적용한다. → [Azure 무료 범위 연습](infra/terraform/azure/README.md)
+
 ## 설치
 
 ```powershell
@@ -46,6 +48,8 @@ helm upgrade argocd bootstrap/argocd -n argocd -f bootstrap/argocd/values-root-o
 |---|---|
 | Argo CD | http://argocd.localhost:8081 |
 | Grafana | http://grafana.localhost:8082 |
+
+Argo CD 계정은 `admin`이다. 비밀번호는 공개 저장소라 적지 않고, 클러스터의 `argocd-secret`에 해시로만 있다.
 
 ```powershell
 docker run -d --name local-gateway --restart unless-stopped --network k3d-otel-poc -p 127.0.0.1:8081:8081 -p 127.0.0.1:8082:8082 --entrypoint sh alpine/socat -c "socat TCP-LISTEN:8081,fork,reuseaddr TCP:k3d-otel-poc-server-0:30081 & exec socat TCP-LISTEN:8082,fork,reuseaddr TCP:k3d-otel-poc-server-0:30082"

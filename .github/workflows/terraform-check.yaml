@@ -1,0 +1,22 @@
+name: terraform-check
+on:
+  pull_request:
+    paths: ["infra/terraform/**", ".github/workflows/terraform-check.yaml"]
+  push:
+    branches: [main]
+    paths: ["infra/terraform/**", ".github/workflows/terraform-check.yaml"]
+permissions:
+  contents: read
+jobs:
+  check:   # Azure에 접속하지 않는다. 형식, 문법, 가짜 공급자 테스트만 한다.
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: infra/terraform/azure/dev }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.17.3 }
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test
