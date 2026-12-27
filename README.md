@@ -8,7 +8,7 @@ helm install (bootstrap/argocd)  ── rootApps.*.enabled = true/false
  ├─ platform (root) ─▶ platform/**/application.yaml
  │    ├─ db/           아직 없음
  │    ├─ monitoring/   tempo · grafana · opentelemetry-operator · otel-collector
- │    └─ network/      traefik · cert-manager
+ │    └─ network/      cert-manager
  │
  └─ app (root) ──────▶ app/**/application.yaml
       └─ demo/         실제 앱
@@ -37,17 +37,19 @@ helm upgrade argocd bootstrap/argocd -n argocd -f bootstrap/argocd/values-root-o
 
 ## 접속 (내 PC에서만)
 
-```powershell
-docker run -d --name local-gateway --restart unless-stopped --network k3d-otel-poc -p 127.0.0.1:80:80 alpine/socat TCP-LISTEN:80,fork,reuseaddr TCP:k3d-otel-poc-server-0:30080
+```
+브라우저 ─▶ 127.0.0.1:8081 ─▶ local-gateway 컨테이너 ─▶ 노드 30081 (NodePort Service) ─▶ Argo CD
+브라우저 ─▶ 127.0.0.1:8082 ─▶ local-gateway 컨테이너 ─▶ 노드 30082 (NodePort Service) ─▶ Grafana
 ```
 
 | 화면 | 주소 |
 |---|---|
-| Argo CD | http://argocd.localhost |
-| Grafana | http://grafana.localhost |
+| Argo CD | http://argocd.localhost:8081 |
+| Grafana | http://grafana.localhost:8082 |
 
-`*.localhost`는 브라우저가 항상 내 PC로 연결하므로 hosts 파일을 고치지 않는다.
+```powershell
+docker run -d --name local-gateway --restart unless-stopped --network k3d-otel-poc -p 127.0.0.1:8081:8081 -p 127.0.0.1:8082:8082 --entrypoint sh alpine/socat -c "socat TCP-LISTEN:8081,fork,reuseaddr TCP:k3d-otel-poc-server-0:30081 & exec socat TCP-LISTEN:8082,fork,reuseaddr TCP:k3d-otel-poc-server-0:30082"
+```
 
-## 예전 구성
-
-`bootstrap/argocd-root-app.yaml`, `minikube/`는 예전 로컬 클러스터용이다. 지금 구조에서는 읽지 않는다.
+- `*.localhost`는 브라우저가 항상 내 PC로 연결하므로 hosts 파일을 고치지 않는다.
+- 화면을 구분하는 것은 이름이 아니라 포트다. 이름만으로 구분하려면 Traefik 같은 Ingress가 필요하다.

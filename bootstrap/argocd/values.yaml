@@ -11,8 +11,8 @@ git:
 argo-cd:
   dex: { enabled: false }
   notifications: { enabled: false }
-  global: { domain: argocd.localhost }
+  global: { domain: "argocd.localhost:8081" }
   configs:
     params: { server.insecure: true }   # 내 PC에서만 여는 http 접속용
   server:
-    ingress: { enabled: true, ingressClassName: traefik }
+    service: { type: NodePort, nodePortHttp: 30081 }
