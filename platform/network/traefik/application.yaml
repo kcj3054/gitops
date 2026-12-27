@@ -19,6 +19,9 @@ spec:
           websecure: { expose: { default: false } }
         providers:
           kubernetesCRD: { enabled: false }
+          kubernetesIngress: { publishedService: { enabled: false } }
+        # Ingress에 주소를 채워 준다. 비어 있으면 Argo CD가 계속 Progressing으로 본다
+        additionalArguments: ["--providers.kubernetesingress.ingressendpoint.ip=127.0.0.1"]
         resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { memory: 256Mi } }
   destination:
     server: https://kubernetes.default.svc
