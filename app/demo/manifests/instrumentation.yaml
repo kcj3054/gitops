@@ -1,0 +1,16 @@
+# 자동 계측 설정: 어디로 보내고, 얼마나 샘플링하고, 어떤 헤더로 전파할지
+apiVersion: opentelemetry.io/v1alpha1
+kind: Instrumentation
+metadata:
+  name: default
+spec:
+  exporter:
+    endpoint: http://otel-collector.observability:4318   # Python은 OTLP HTTP(4318)
+  propagators: [tracecontext, baggage]
+  sampler:
+    type: parentbased_traceidratio
+    argument: "1"          # PoC라 100%. 실험 때 0.1로 바꿔 본다
+  python:
+    env:
+      - { name: OTEL_METRICS_EXPORTER, value: none }   # 지금은 trace만
+      - { name: OTEL_LOGS_EXPORTER, value: none }

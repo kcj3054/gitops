@@ -1,0 +1,24 @@
+{{- range $name, $root := .Values.rootApps }}
+{{- if $root.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  project: default
+  source:
+    repoURL: {{ $.Values.git.repoURL }}
+    targetRevision: {{ $.Values.git.targetRevision }}
+    path: {{ $root.path }}
+    directory:
+      recurse: true
+      include: "*application.yaml"   # 하위 폴더의 application.yaml만 읽는다
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ $.Release.Namespace }}
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+{{- end }}
+{{- end }}

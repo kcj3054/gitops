@@ -1,0 +1,8 @@
+apiVersion: v2
+name: argocd-bootstrap
+description: Argo CD 설치 + 최상단 root Application(platform, app) 생성
+version: 0.1.0
+dependencies:
+  - name: argo-cd
+    version: 10.20.12
+    repository: https://argoproj.github.io/argo-helm

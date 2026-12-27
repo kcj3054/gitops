@@ -1,0 +1,4 @@
+# 두 번째 단계: root Application을 켠다
+rootApps:
+  platform: { enabled: true }
+  app: { enabled: true }

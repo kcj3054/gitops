@@ -1,0 +1,18 @@
+# 최상단 root Application 스위치. true면 만들고 false면 만들지 않는다.
+# 처음 설치할 때는 false: Application이라는 종류(CRD)를 이 차트가 설치하므로, 설치가 끝난 뒤에 켜야 한다.
+rootApps:
+  platform: { enabled: false, path: platform }
+  app: { enabled: false, path: app }
+
+git:
+  repoURL: https://github.com/kcj3054/gitops.git
+  targetRevision: main
+
+argo-cd:
+  dex: { enabled: false }
+  notifications: { enabled: false }
+  global: { domain: argocd.localhost }
+  configs:
+    params: { server.insecure: true }   # 내 PC에서만 여는 http 접속용
+  server:
+    ingress: { enabled: true, ingressClassName: traefik }

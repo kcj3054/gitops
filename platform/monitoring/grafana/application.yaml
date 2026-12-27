@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "0" }
+spec:
+  project: default
+  source:
+    repoURL: https://grafana.github.io/helm-charts
+    chart: grafana
+    targetRevision: 10.5.15
+    helm:
+      valuesObject:
+        # 로컬 PoC 전용: 로그인 없이 익명 Admin
+        grafana.ini:
+          auth.anonymous: { enabled: true, org_role: Admin }
+          auth: { disable_login_form: true }
+        ingress: { enabled: true, ingressClassName: traefik, hosts: [grafana.localhost] }
+        persistence: { enabled: false }
+        resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { memory: 256Mi } }
+        datasources:
+          datasources.yaml:
+            apiVersion: 1
+            datasources:
+              - name: Tempo
+                type: tempo
+                uid: tempo
+                url: http://tempo.observability:3200
+                isDefault: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }
